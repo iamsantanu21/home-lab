@@ -1,10 +1,18 @@
-# Active Directory Home Lab
+# Home Lab
 
 A small Windows domain built on one 8 GB laptop, plus a Cisco Packet Tracer model of the network around it.
 
 It covers the everyday tasks of an entry-level IT role: installing Windows Server, running Active Directory, DNS and DHCP, joining a PC to the domain, managing users and groups, and applying Group Policy.
 
 **Result:** the staff user `jdoe` signs in to `PC01` with a domain account, and Control Panel is blocked by a policy that comes from the server. [See the proof](#6-group-policy).
+
+## Animated tour
+
+[![Animated tour of the Home Lab](docs/images/tour-preview.png)](https://iamsantanu21.github.io/home-lab/)
+
+**[Open the animated tour](https://iamsantanu21.github.io/home-lab/)** to watch the lab being built step by step. The drawing shows what each machine does, and the real screenshot and an explanation appear beside it. You can also download the project and open [`docs/index.html`](docs/index.html) in a browser.
+
+The layout was inspired by [Protocol Explorer](https://protocol-explorer-alpha.vercel.app/) by Dilum Sanjaya. The code and drawings here were made for this lab.
 
 **Want to build it yourself?** Follow the [step-by-step guide with pictures](docs/step-by-step-guide.md).
 

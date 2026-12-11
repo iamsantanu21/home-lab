@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Lab</title>
+<meta name="description" content="An animated, step-by-step tour of a small Windows domain and a Packet Tracer network, with real screenshots from the lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday, a working explainer
+   IDEA a lab bench seen from the front: devices, patch cables and modules that slot into place
+   PICTURE the bench itself, drawn live, with messages travelling along the cables
+   COLOUR network-device teal field, white hardware, yellow patch cable; green only for link lights, red only for "blocked"
+   TYPE Barlow Semi Condensed (equipment labels) + Barlow
+   LAYOUT steps | bench + log | real screenshot + explanation; stacked bench, screenshot, steps on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#d9e8e6,#06181b);--panel:light-dark(#ffffff,#0d262b);--ink:light-dark(#0b2b31,#e3f1ef);--soft:light-dark(#47666b,#9dbcbd);--line:light-dark(#b9d0ce,#21434a);--teal:light-dark(#0e6470,#6fd0d6);--tint:light-dark(#e6f2f0,#143840);--amber:#ffc933;--night:#0b2b31}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.lbl,select,th{font-family:"Barlow Semi Condensed","Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+button,select{font-size:16px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:42px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{background:var(--tint)}
+:focus-visible{outline:3px solid #f08a00;outline-offset:2px}
+a{color:var(--teal)}
+.app{display:grid;height:100%;min-height:680px;gap:12px;padding:12px;grid-template:auto minmax(0,1fr) / 236px minmax(0,1fr) minmax(400px,36vw);grid-template-areas:"top top top" "steps mid side"}
+header{grid-area:top;display:flex;align-items:center;gap:10px 28px;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.05;letter-spacing:-.01em;font-weight:700}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px}
+.tabs button{border:0;min-height:38px;border-radius:6px}
+.tabs button[aria-pressed=true]{background:#0e6470;color:#fff}
+.links{margin-left:auto;display:flex;gap:18px;font-weight:500}
+.card{background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+.steps{grid-area:steps;overflow:auto;padding:8px}
+.steps ol{list-style:none;padding:0}
+.steps button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;min-height:44px;padding:6px 8px;line-height:1.15;font-weight:500}
+.steps button:hover{background:var(--tint)}
+.steps i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600;border:2px solid var(--line);color:var(--soft)}
+.steps .done i{background:#1d9a62;border-color:#1d9a62;color:#fff}
+.steps [aria-current] {background:var(--tint);font-weight:700}
+.steps [aria-current] i{background:var(--amber);border-color:var(--amber);color:var(--night)}
+.mid{grid-area:mid;display:grid;gap:12px;grid-template-rows:minmax(280px,1fr) auto 178px}
+.bench{position:relative;background:#0e6470;border-radius:10px;overflow:hidden}
+.bench svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bench text{font-family:"Barlow Semi Condensed","Segoe UI",system-ui,sans-serif}
+#start{position:absolute;left:73%;top:27%;white-space:nowrap;transform:translate(-50%,-50%);background:var(--amber);border:0;color:var(--night);font-size:20px;min-height:56px;padding:0 28px;box-shadow:0 0 0 6px #0b2b3166}
+#start:hover{background:#ffd75e}
+.ctl{display:flex;gap:8px;align-items:center;padding:8px;flex-wrap:wrap}
+#play{background:var(--amber);border-color:var(--amber);color:var(--night);min-width:96px}
+#play:hover{background:#ffd75e}
+#bar{flex:1 1 120px;height:24px;accent-color:#0e8794;margin:0;cursor:pointer}
+.log{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:15px;color:var(--soft);font-weight:600}
+th,td{padding:5px 12px;vertical-align:top}
+tbody tr{border-top:1px solid var(--line)}
+tbody tr.now{background:var(--tint)}
+td:nth-child(-n+3),th{white-space:nowrap}
+.tag{display:inline-block;border-radius:4px;padding:0 7px;color:var(--night);font-weight:600;font-family:"Barlow Semi Condensed",sans-serif}
+.side{grid-area:side;overflow:auto;display:flex;flex-direction:column}
+.shot{position:relative;flex:none;aspect-ratio:16/10;background:#0b2b31;overflow:hidden;border-radius:9px 9px 0 0}
+.shot .lay{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.shot img{display:block;max-width:none;width:100%;height:100%}
+.shot .hi{position:absolute;border:3px solid #f08a00;border-radius:4px;opacity:0;transition:opacity .4s .6s}
+.shot.zoom .hi{opacity:1}
+.cap{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cap span{flex:1 1 150px;font-size:15px;color:var(--soft);line-height:1.3}
+.cap button{min-height:38px;padding:0 11px;font-size:15px}
+.txt{padding:14px 16px 18px;display:grid;gap:12px}
+h2{font-size:26px;line-height:1.1;font-weight:700}
+h3{font-size:17px;font-weight:700}
+.txt ol{padding-left:22px}
+.txt li{padding-block:2px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;border-block:1px solid var(--line);padding-block:10px}
+dt{color:var(--soft);font-weight:500}
+dd{font-weight:500;overflow-wrap:anywhere}
+.note{font-size:15px;color:var(--soft)}
+dialog{border:0;padding:0;background:none;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:#04191dd9}
+dialog img{display:block;max-width:96vw;max-height:84vh;border-radius:6px}
+dialog button{margin-top:8px}
+@media(max-width:1180px){.app{height:auto;min-height:0;grid-template:auto auto auto / minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"top top" "mid side" "steps steps"}.mid{grid-template-rows:440px auto auto;align-content:start}.log{max-height:260px}.steps ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.links{margin-left:0}}
+@media(max-width:820px){.app{grid-template:none/minmax(0,1fr);grid-template-areas:"top" "bench" "ctl" "side" "log" "steps";padding:12px 16px}.mid{display:contents}.bench{grid-area:bench;height:370px}.ctl{grid-area:ctl}.log{grid-area:log}.cap span{flex-basis:100%}#play{flex:1;min-width:84px}h1{font-size:28px}.tabs{width:100%}.tabs button{flex:1;padding:0 6px}#bar{order:9;flex-basis:100%}.ctl button,.ctl select{padding:0 11px}th,td{padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.shot .lay,.shot .hi{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Home Lab</h1>
+    <div class="tabs" role="group" aria-label="Choose a part">
+      <button id="t0" type="button">Windows domain</button>
+      <button id="t1" type="button">Packet Tracer network</button>
+    </div>
+    <nav class="links"><a href="https://github.com/iamsantanu21/home-lab">Project on GitHub</a><a id="guide" href="#">Full instructions</a></nav>
+  </header>
+  <nav class="card steps" aria-label="Steps"><ol id="steps"></ol></nav>
+  <main class="mid">
+    <div class="bench"><svg id="svg" role="img" aria-label="Animated drawing of the lab"></svg><button id="start" type="button">Start the tour</button></div>
+    <div class="card ctl">
+      <button id="prev" type="button" aria-label="Previous step">Back</button>
+      <button id="play" type="button">Play</button>
+      <button id="next" type="button" aria-label="Next step">Next</button>
+      <input id="bar" type="range" min="0" max="1000" value="0" aria-label="Position in this step">
+      <select id="speed" aria-label="Speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="card log"><table><thead><tr><th>From</th><th>To</th><th>Type</th><th>What happens</th></tr></thead><tbody id="log"></tbody></table></div>
+  </main>
+  <aside class="card side">
+    <div class="shot" id="shot"><div class="lay" id="lay"><img id="img" alt=""><div class="hi" id="hi"></div></div></div>
+    <div class="cap"><span id="cap"></span><button id="zoom" type="button">Whole screen</button><button id="full" type="button">Enlarge</button></div>
+    <div class="txt" id="txt"></div>
+  </aside>
+</div>
+<dialog id="dlg"><img id="big" alt=""><button id="close" type="button">Close</button></dialog>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KIND={Setup:'#ffffff',DHCP:'#ffc933',DNS:'#a8dcff',Domain:'#9be8bf','Sign-in':'#e3c8ff',Policy:'#ffb59e',Ping:'#ffffff',Route:'#d5ec8a'};
+const GUIDE='https://github.com/iamsantanu21/home-lab/blob/main/docs/step-by-step-guide.md#';
+// shots: at = second it appears, size = real pixels, hi = the part to zoom into [x,y,w,h]
+// ev: a = start second, d = travel time, f/to = sender and receiver, k = type, l = label on the cable, w = log text
+const S=[1280,800],P7=[699,709],P6=[699,666];
+const DOMAIN=[
+{n:'Install Windows Server',g:'3-create-the-server-vm-and-install-windows-server',d:8,
+ p:'Every Windows domain starts with one server. DC01 is a virtual machine on a private Hyper-V switch, so nothing in the lab can reach or disturb the home network.',
+ f:[['Server','DC01, Windows Server 2022'],['Switch','AD-Lab, private'],['Disk','60 GB, grows as needed']],
+ h:['In Hyper-V Manager, create a private switch named AD-Lab.','Create a Generation 2 VM named DC01 and attach the Windows Server ISO.','Choose the Desktop Experience edition, then Custom install.'],
+ s:[{i:'ad-01-server-setup',at:0,z:S,hi:[355,236,340,145],c:'Windows Server copying its files to DC01'}],
+ ev:[{a:.6,f:'You',k:'Setup',w:'Create the private switch AD-Lab'},{a:2,f:'DC01',k:'Setup',w:'Start from the Windows Server ISO'},{a:3,f:'DC01',k:'Setup',w:'Copy and install Windows'}]},
+{n:'Give it a fixed address',g:'4-name-the-server-and-set-a-fixed-ip-address',d:8,
+ p:'Other machines must always find the server in the same place, so its address cannot change. It also points to itself for DNS, because it is about to become the DNS server.',
+ f:[['IP address','192.168.10.10'],['Subnet mask','255.255.255.0'],['Gateway','192.168.10.1'],['DNS server','192.168.10.10']],
+ h:['Press Windows + R and run ncpa.cpl.','Open Ethernet, then Properties.','Select Internet Protocol Version 4, then Properties, and enter the values above.'],
+ s:[{i:'step-01-network-adapter',at:0,z:S,hi:[300,345,325,125],c:'The IPv4 entry in the Ethernet properties'}],
+ ev:[{a:.6,f:'You',k:'Setup',w:'Open the IPv4 settings on DC01'},{a:1.2,f:'DC01',k:'Setup',w:'Use 192.168.10.10 and never change it'},{a:4.6,f:'DC01',k:'Setup',w:'Ask itself for DNS'}]},
+{n:'Add the server roles',g:'5-install-the-roles',d:8,
+ p:'A new Windows Server does very little until you give it roles. This lab needs three: Active Directory to manage people and computers, DNS to find them by name, and DHCP to hand out addresses.',
+ f:[['AD DS','Accounts, sign-in and policy'],['DNS','Turns names into addresses'],['DHCP','Gives each PC an address']],
+ h:['In Server Manager, open Manage, then Add Roles and Features.','Tick Active Directory Domain Services, DNS Server and DHCP Server.','Select Install.'],
+ s:[{i:'step-02-server-roles',at:0,z:S,hi:[302,262,276,116],c:'The three roles, pictured after they were installed'}],
+ ev:[{a:1,f:'DC01',k:'Setup',w:'Install Active Directory Domain Services'},{a:2.6,f:'DC01',k:'Setup',w:'Install DNS Server'},{a:4.2,f:'DC01',k:'Setup',w:'Install DHCP Server'}]},
+{n:'Create the domain',g:'6-create-the-domain',d:8,
+ p:'Promoting the server creates the domain lab.local and makes DC01 its domain controller. The server restarts once. A hard reset at this point damaged the first attempt, and the domain had to be created again.',
+ f:[['Domain','lab.local'],['Short name','LAB'],['Controller','DC01']],
+ h:['Select the flag in Server Manager, then Promote this server to a domain controller.','Choose Add a new forest and enter lab.local.','Install, and let the server restart by itself.'],
+ s:[{i:'ad-02-server-manager',at:0,z:S,hi:[240,498,746,160],c:'AD DS, DHCP and DNS all healthy in Server Manager'}],
+ ev:[{a:.5,f:'DC01',k:'Domain',w:'Create a new forest: lab.local'},{a:3.2,f:'DC01',k:'Setup',w:'Restart'},{a:5,f:'DC01',k:'Domain',w:'Come back as the domain controller'}]},
+{n:'Check DNS',g:'7-check-dns',d:8,
+ p:'Computers find a domain through DNS, so most failed domain joins are really DNS problems. Both zones must exist before you go on: lab.local holds the names, and _msdcs.lab.local tells PCs where the domain controller is.',
+ f:[['Zone','lab.local'],['Zone','_msdcs.lab.local'],['Record','dc01 is 192.168.10.10']],
+ h:['Open Tools, then DNS.','Open Forward Lookup Zones and look for both zones.','Wait a few minutes if one is missing.'],
+ s:[{i:'ad-04-dns-manager',at:0,z:S,hi:[204,252,650,60],c:'Host records in the lab.local zone. PC01 is added when it joins later.'}],
+ ev:[{a:.8,f:'DC01',k:'DNS',w:'Create the zone lab.local'},{a:2.3,f:'DC01',k:'DNS',w:'Create the zone _msdcs.lab.local'},{a:3.8,f:'DC01',k:'DNS',w:'Add the record dc01 = 192.168.10.10'}]},
+{n:'Set up DHCP',g:'8-set-up-dhcp',d:8,
+ p:'DHCP gives each PC an address from a pool of 101. It also tells the PC which DNS server to use, which is what lets it find the domain later.',
+ f:[['Pool','192.168.10.100 to .200'],['DNS server sent','192.168.10.10'],['Domain sent','lab.local']],
+ h:['Finish Complete DHCP configuration under the flag in Server Manager.','Open Tools, then DHCP, right-click IPv4 and select New Scope.','Enter the range, gateway, domain and DNS server, then activate it.'],
+ s:[{i:'step-03-dhcp-options',at:0,z:S,hi:[128,100,470,58],c:'The three options every client receives'}],
+ ev:[{a:.6,f:'DC01',k:'DHCP',w:'Authorize the server in Active Directory'},{a:1.6,f:'DC01',k:'DHCP',w:'Create the pool .100 to .200'},{a:5,f:'DC01',k:'DHCP',w:'Activate the pool'}]},
+{n:'Install Windows 10',g:'9-create-the-client-vm-and-install-windows-10',d:8,
+ p:'PC01 is the staff computer. The laptop running the lab has only 8 GB of memory, so DC01 is shut down while Windows 10 installs and started again afterwards.',
+ f:[['Computer','PC01, Windows 10 Enterprise'],['Switch','AD-Lab, same as DC01'],['DC01','Off during the install']],
+ h:['Shut DC01 down from its Start menu.','Create a second VM named PC01 with the Windows 10 ISO.','Install, create a local account, then start DC01 again.'],
+ s:[{i:'step-04-windows10-setup',at:0,z:S,hi:[355,285,270,100],c:'Windows 10 installing on PC01'}],
+ ev:[{a:.4,f:'DC01',k:'Setup',w:'Shut down to free memory'},{a:1.4,f:'PC01',k:'Setup',w:'Install Windows 10'},{a:6.4,f:'DC01',k:'Setup',w:'Start again'}]},
+{n:'PC01 gets an address',g:'10-join-pc01-to-the-domain',d:11,
+ p:'PC01 has no address yet, so it calls out to everyone on the switch. DC01 answers, and four short messages later PC01 has an address, a gateway and a DNS server.',
+ f:[['Address given','192.168.10.100'],['Lease','8 days'],['Messages','Discover, Offer, Request, Acknowledge']],
+ h:['On PC01, run ipconfig /all.','Check that the DNS server is 192.168.10.10.','On DC01, open DHCP, then Address Leases.'],
+ s:[{i:'ad-05-dhcp-console',at:0,z:S,hi:[128,98,450,24],c:'The lease for PC01 on the server'}],
+ ev:[{a:.6,d:1.8,f:'PC01',to:'DC01',k:'DHCP',l:'Discover',w:'Is there a DHCP server here?'},{a:3,d:1.8,f:'DC01',to:'PC01',k:'DHCP',l:'Offer .100',w:'You can have 192.168.10.100'},{a:5.4,d:1.8,f:'PC01',to:'DC01',k:'DHCP',l:'Request .100',w:'I will take it'},{a:7.8,d:1.8,f:'DC01',to:'PC01',k:'DHCP',l:'Acknowledge',w:'It is yours for 8 days. Use 192.168.10.10 for DNS.'}]},
+{n:'Join the domain',g:'10-join-pc01-to-the-domain',d:12,
+ p:'PC01 asks DNS where the domain controller is, then asks to join with an administrator’s approval. DC01 creates an account for the computer, and from then on the two trust each other.',
+ f:[['Domain','lab.local'],['Approved by','LAB\\Administrator'],['Trust check','Healthy']],
+ h:['On PC01, press Windows + R and run sysdm.cpl.','Select Change, then Domain, and enter lab.local.','Sign in as LAB\\Administrator and restart.'],
+ t:'In the scripted build, PC01 used a fixed address for the join and switched to DHCP straight after.',
+ s:[{i:'ad-07-pc01-domain-joined',at:0,z:S,hi:[110,134,520,80],c:'PC01 afterwards: DC01 is its logon server'}],
+ ev:[{a:.5,d:1.7,f:'PC01',to:'DC01',k:'DNS',l:'Where is lab.local?',w:'Look up _ldap._tcp.dc._msdcs.lab.local'},{a:2.6,d:1.7,f:'DC01',to:'PC01',k:'DNS',l:'dc01, port 389',w:'The controller is dc01.lab.local, port 389'},{a:4.8,d:1.7,f:'PC01',to:'DC01',k:'Domain',l:'Let me join',w:'Join request, approved by LAB\\Administrator'},{a:6.9,d:1.7,f:'DC01',to:'PC01',k:'Domain',l:'Welcome',w:'Computer account PC01 created'},{a:9,f:'PC01',k:'Setup',w:'Restart as a member of lab.local'}]},
+{n:'Add OUs, groups, users',g:'11-create-ous-groups-and-users',d:12,
+ p:'Organizational units (OUs) are folders for people and computers. They matter because policy is applied per folder. Groups collect people who need the same access.',
+ f:[['LAB-Users','jdoe, in group GG-Staff'],['LAB-Admins','asmith, in group GG-IT-Admins'],['LAB-Computers','PC01']],
+ h:['Open Active Directory Users and Computers.','Right-click lab.local, then New, Organizational Unit.','Inside each OU, add the groups and users, then move PC01 into LAB-Computers.'],
+ s:[{i:'step-05-new-ou',at:0,z:S,hi:[14,108,440,76],c:'Creating the LAB-Users OU'},{i:'step-06-new-user',at:4,z:S,hi:[14,108,440,200],c:'Creating the user jdoe'},{i:'ad-03-users-and-computers',at:8,z:S,hi:[4,74,450,181],c:'The finished LAB-Users OU'}],
+ ev:[{a:.8,f:'DC01',k:'Domain',w:'Create LAB-Users, LAB-Computers and LAB-Admins'},{a:4.2,f:'DC01',k:'Domain',w:'Create jdoe and add to GG-Staff'},{a:5.6,f:'DC01',k:'Domain',w:'Create asmith and add to GG-IT-Admins'},{a:7.2,f:'DC01',k:'Domain',w:'Move PC01 into LAB-Computers'}]},
+{n:'Write the policy',g:'12-block-control-panel-with-group-policy',d:12,
+ p:'A Group Policy is a list of settings the server enforces. This one blocks Control Panel. It is linked to LAB-Users only, so it affects jdoe but not asmith, who is in LAB-Admins.',
+ f:[['Policy','LAB - Block Control Panel'],['Linked to','LAB-Users'],['Setting','Enabled']],
+ h:['Open Group Policy Management and right-click LAB-Users.','Create a GPO in this domain, and Link it here.','Edit it: User Configuration, Policies, Administrative Templates, Control Panel.','Enable Prohibit access to Control Panel and PC settings.'],
+ s:[{i:'ad-06-group-policy',at:0,z:S,hi:[190,124,620,50],c:'The policy linked to LAB-Users'},{i:'step-07-policy-list',at:4,z:S,hi:[408,274,580,26],c:'The setting in the policy editor'},{i:'step-08-policy-enabled',at:8,z:S,hi:[164,156,300,160],c:'Turned on'}],
+ ev:[{a:.6,f:'DC01',k:'Policy',w:'Create LAB - Block Control Panel'},{a:2.4,f:'DC01',k:'Policy',w:'Link it to the LAB-Users OU'},{a:6.5,f:'DC01',k:'Policy',w:'Enable Prohibit access to Control Panel'}]},
+{n:'jdoe signs in',g:'13-test-as-the-staff-user',d:9,
+ p:'PC01 does not know who jdoe is. It asks DC01, which checks the password and replies with a ticket that proves who jdoe is. One account now works on any PC in the domain.',
+ f:[['Account','LAB\\jdoe'],['Checked by','DC01'],['Method','Kerberos tickets']],
+ h:['On the PC01 sign-in screen, select Other user.','Sign in as LAB\\jdoe.'],
+ s:[{i:'step-09-jdoe-sign-in',at:0,z:S,hi:[520,165,240,330],c:'jdoe signing in to PC01'}],
+ ev:[{a:.8,d:1.9,f:'PC01',to:'DC01',k:'Sign-in',l:'jdoe wants in',w:'Sign-in request for LAB\\jdoe'},{a:3.2,f:'DC01',k:'Sign-in',w:'Check the account and password'},{a:4.2,d:1.9,f:'DC01',to:'PC01',k:'Sign-in',l:'Ticket',w:'Ticket for jdoe'},{a:6.5,f:'PC01',k:'Sign-in',w:'Open the desktop'}]},
+{n:'The policy works',g:'13-test-as-the-staff-user',d:13,
+ p:'During sign-in, PC01 asks which policies apply to jdoe and downloads them. When jdoe opens Control Panel, Windows refuses. That message is the result this lab was built to show, not a fault.',
+ f:[['Applied policy','LAB - Block Control Panel'],['Applied from','DC01.lab.local'],['Value on PC01','NoControlPanel = 1']],
+ h:['Try to open Control Panel as jdoe.','Run gpresult /r and look under Applied Group Policy Objects.'],
+ s:[{i:'ad-08-control-panel-blocked',at:0,z:S,hi:[350,276,565,140],c:'Control Panel refused for jdoe'}],
+ ev:[{a:.5,d:1.7,f:'PC01',to:'DC01',k:'Policy',l:'Any policies?',w:'Which policies apply to jdoe?'},{a:2.6,d:1.7,f:'DC01',to:'PC01',k:'Policy',l:'One applies',w:'LAB - Block Control Panel'},{a:4.7,d:1.7,f:'PC01',to:'DC01',k:'Policy',l:'Send it',w:'Read the policy files from SYSVOL'},{a:6.8,d:1.7,f:'DC01',to:'PC01',k:'Policy',l:'NoControlPanel = 1',w:'The setting arrives on PC01'},{a:9.2,f:'PC01',k:'Policy',w:'jdoe opens Control Panel: blocked'}]}
+];
+const NET=[
+{n:'Connect the devices',g:'14-place-and-connect-the-devices',d:8,
+ p:'Part two models the same office in Cisco Packet Tracer, with servers and PCs kept apart. One router, one switch, one server and two PCs. The router link stays red for now, because router ports are off by default.',
+ f:[['Router','R1, Cisco 2911'],['Switch','SW1, Cisco 2960'],['Cables','Copper straight-through']],
+ h:['Place the devices.','Cable R1 Gi0/0 to SW1 Gi0/1.','Cable DC01 to Fa0/1, PC01 to Fa0/11 and PC02 to Fa0/12.'],
+ s:[{i:'pt-01-topology',at:0,z:[820,390],c:'The finished topology, with every link up'}],
+ ev:[{a:.8,f:'You',k:'Setup',w:'Place the router, switch, server and PCs'},{a:3,f:'You',k:'Setup',w:'Connect the cables'},{a:5.4,f:'R1',k:'Setup',w:'The port is still off, so its link is red'}]},
+{n:'Split it into VLANs',g:'15-configure-the-switch',d:9,
+ p:'VLANs divide one switch into separate networks. Servers go in VLAN 10 and PCs in VLAN 20. The cable to the router is a trunk, which carries both.',
+ f:[['VLAN 10','SERVERS, port Fa0/1'],['VLAN 20','CLIENTS, ports Fa0/11 and Fa0/12'],['Trunk','Gi0/1, carries 10 and 20']],
+ h:['Open the CLI tab on SW1.','Enter the commands from packet-tracer/configs/SW1.txt.','Check with show vlan brief and show interfaces trunk.'],
+ s:[{i:'pt-04-switch-vlans-trunk',at:0,z:P7,hi:[24,308,440,30],c:'The two VLANs and their ports'},{i:'pt-04-switch-vlans-trunk',at:4.5,z:P7,hi:[24,406,470,72],c:'The trunk carries VLANs 10 and 20'}],
+ ev:[{a:.8,f:'SW1',k:'Setup',w:'Create VLAN 10, SERVERS'},{a:2.2,f:'SW1',k:'Setup',w:'Create VLAN 20, CLIENTS'},{a:4.6,f:'SW1',k:'Setup',w:'Make Gi0/1 a trunk for both'}]},
+{n:'Turn on the router',g:'16-configure-the-router',d:9,
+ p:'The two VLANs cannot talk to each other without a router. R1 gets one address in each VLAN and uses a single cable for both, a design called router on a stick.',
+ f:[['VLAN 10 gateway','192.168.10.1'],['VLAN 20 gateway','192.168.20.1'],['DHCP helper','192.168.10.10']],
+ h:['Open the CLI tab on R1 and answer no to the setup dialog.','Enter the commands from packet-tracer/configs/R1.txt.','Check with show ip interface brief.'],
+ s:[{i:'pt-05-router-interfaces',at:0,z:P7,hi:[24,376,530,44],c:'Both gateways are up'}],
+ ev:[{a:.6,f:'R1',k:'Setup',w:'Turn on Gi0/0: the link goes green'},{a:2.2,f:'R1',k:'Route',w:'Add 192.168.10.1 for VLAN 10'},{a:3.6,f:'R1',k:'Route',w:'Add 192.168.20.1 for VLAN 20'},{a:5.4,f:'R1',k:'DHCP',w:'Pass DHCP requests on to 192.168.10.10'}]},
+{n:'Set up the server',g:'17-set-up-the-server',d:9,
+ p:'The server in VLAN 10 does the same jobs as in the Windows lab. Its DHCP pool hands out VLAN 20 addresses, because that is where the PCs are.',
+ f:[['Server address','192.168.10.10'],['Pool','CLIENTS, from 192.168.20.100'],['DNS names','lab.local, dc01.lab.local']],
+ h:['On DC01, open Desktop, then IP Configuration, and set the fixed address.','Open Services, then DHCP, and add the pool.','Open Services, then DNS, and add both A records.'],
+ s:[{i:'pt-02-dhcp-pool',at:0,z:P7,hi:[164,143,504,152],c:'The DHCP pool for the clients'},{i:'pt-03-dns-records',at:4.5,z:P7,hi:[166,262,440,84],c:'The two DNS records'}],
+ ev:[{a:.8,f:'DC01',k:'DHCP',w:'Turn on DHCP and add the pool CLIENTS'},{a:4.2,f:'DC01',k:'DNS',w:'Add lab.local and dc01.lab.local'}]},
+{n:'Addresses across VLANs',g:'18-test-from-pc01',d:15,
+ p:'A DHCP call normally stops at the edge of its own VLAN. The helper address on R1 solves this: the router takes the call from VLAN 20 and carries it to the server in VLAN 10, then brings the answer back.',
+ f:[['PC01 received','192.168.20.101'],['Gateway','192.168.20.1'],['Carried by','R1, ip helper-address']],
+ h:['On PC01, open Desktop, then IP Configuration, and select DHCP.','Open Command Prompt and run ipconfig.'],
+ s:[{i:'pt-06-pc01-dhcp-ping',at:0,z:P6,hi:[40,210,360,57],c:'PC01 with an address from the server'}],
+ ev:[{a:.5,d:1.4,f:'PC01',to:'R1',k:'DHCP',l:'Discover',w:'Is there a DHCP server here?'},{a:2.1,d:1.4,f:'R1',to:'DC01',k:'DHCP',l:'Discover, passed on',w:'The router carries it to VLAN 10'},{a:3.9,d:1.4,f:'DC01',to:'R1',k:'DHCP',l:'Offer .101',w:'Offer 192.168.20.101'},{a:5.5,d:1.4,f:'R1',to:'PC01',k:'DHCP',l:'Offer .101',w:'The router brings it back'},{a:7.3,d:1.4,f:'PC01',to:'R1',k:'DHCP',l:'Request .101',w:'I will take it'},{a:8.9,d:1.4,f:'R1',to:'DC01',k:'DHCP',l:'Request .101',w:'Passed on to the server'},{a:10.7,d:1.4,f:'DC01',to:'R1',k:'DHCP',l:'Acknowledge',w:'192.168.20.101 is yours'},{a:12.3,d:1.4,f:'R1',to:'PC01',k:'DHCP',l:'Acknowledge',w:'PC01 is on the network'}]},
+{n:'Prove it works',g:'18-test-from-pc01',d:14,
+ p:'Three tests confirm the network. Ping shows PC01 can reach the server, a DNS lookup shows names work, and a trace shows the path: first the router, then the server.',
+ f:[['ping lab.local','4 sent, 4 received'],['nslookup','dc01 is 192.168.10.10'],['tracert','192.168.20.1, then 192.168.10.10']],
+ h:['Run ping lab.local.','Run nslookup dc01.lab.local.','Run tracert lab.local.'],
+ s:[{i:'pt-06-pc01-dhcp-ping',at:0,z:P6,hi:[24,434,400,146],c:'Every ping answered'},{i:'pt-07-pc01-dns-tracert',at:4.6,z:P6,hi:[24,392,330,116],c:'The name resolves'},{i:'pt-07-pc01-dns-tracert',at:9,z:P6,hi:[24,518,430,118],c:'The path goes through the router'}],
+ ev:[{a:.5,d:1.7,f:'PC01',to:'DC01',k:'Ping',l:'Are you there?',w:'ping lab.local'},{a:2.5,d:1.7,f:'DC01',to:'PC01',k:'Ping',l:'Yes',w:'Reply from 192.168.10.10'},{a:4.8,d:1.7,f:'PC01',to:'DC01',k:'DNS',l:'Where is dc01?',w:'nslookup dc01.lab.local'},{a:6.8,d:1.7,f:'DC01',to:'PC01',k:'DNS',l:'192.168.10.10',w:'dc01 is 192.168.10.10'},{a:9.2,d:1.1,f:'PC01',to:'R1',k:'Route',l:'Hop 1',w:'First stop: the router, 192.168.20.1'},{a:10.8,d:1.8,f:'PC01',to:'DC01',k:'Route',l:'Hop 2',w:'Second stop: the server, 192.168.10.10'}]}
+];
+const TRACKS=[{id:'domain',s:DOMAIN},{id:'network',s:NET}],HOLD=4;
+let started=false,tr=0,n=0,t=0,playing=false,speed=1,last=0,whole=false,shotKey='',logKey='';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const steps=()=>TRACKS[tr].s,cur=()=>steps()[n];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),mix=(a,b,p)=>a+(b-a)*p;
+// progress of something that happens in step i between seconds a and b: 0 before, 1 after
+const P=(i,a,b)=>n>i?1:n<i?0:ease((t-a)/(b-a));
+
+// ---- drawing ----
+const INK='#0b2b31',BODY='#f7faf9',SIDE='#bcd3d3',CABLE='#ffc933',OK='#35d07f',BAD='#ff5a4a';
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||15}" font-weight="${o.w||600}" fill="${o.c||'#fff'}" opacity="${o.o??1}">${esc(s)}</text>`;
+const R=(x,y,w,h,r,f,x2='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${f}" ${x2}/>`;
+const led=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`;
+const typed=(s,p)=>s.slice(0,Math.round(s.length*p));
+const fade=(p,s,dy=0)=>p<=0?'':`<g opacity="${p}" transform="translate(0 ${dy*(1-p)})">${s}</g>`;
+
+function server(x,y,k,o){ // three bays; roles slot in from the left
+  const w=164*k,h=116*k,l=x-w/2,top=y-h/2,bh=(h-34*k)/3;
+  let s=R(l+7*k,top+7*k,w,h,7,'#083f48')+R(l,top,w,h,7,BODY,`stroke="${INK}" stroke-width="2"`)+R(l+w-12*k,top+1,11*k,h-2,5,SIDE);
+  for(let i=0;i<3;i++){const by=top+8*k+i*(bh+3*k);s+=R(l+8*k,by,w-26*k,bh,3,'#d3e2e1');
+    const m=(o.mods||[])[i];if(m&&m.p>0)s+=`<g opacity="${m.p}" transform="translate(${-60*k*(1-m.p)} 0)">${R(l+8*k,by,w-26*k,bh,3,m.c)}${T(l+16*k,by+bh/2+5,m.l,{a:'start',c:INK,s:Math.max(13,15*k)})}</g>`}
+  if(o.inst>0&&o.inst<1)s+=R(l+8*k,top+8*k,w-26*k,3*bh+6*k,3,'#12315c')+T(x-5*k,y-4*k,'Installing',{s:Math.max(13,15*k)})+R(l+20*k,y+8*k,w-50*k,7,3,'#3a5c8c')+R(l+20*k,y+8*k,(w-50*k)*o.inst,7,3,OK);
+  s+=led(l+14*k,top+h-11*k,o.on?OK:'#8aa3a3')+R(l+26*k,top+h-14*k,w-60*k,5*k,2,SIDE);
+  return `<g opacity="${o.on?1:.62}">${s}</g>`+T(x,y+h/2+22,o.name,{s:18,w:700})+(o.ip?T(x,y+h/2+40,o.ip,{w:500}):'');
+}
+function pc(x,y,k,o){
+  const w=158*k,h=100*k,l=x-w/2,top=y-58*k,g=6*k;
+  return R(l+6*k,top+6*k,w,h,7,'#083f48')+R(l,top,w,h,7,BODY,`stroke="${INK}" stroke-width="2"`)+R(x-13*k,top+h,26*k,11*k,0,SIDE)+R(x-34*k,top+h+10*k,68*k,6*k,3,BODY)
+    +`<svg x="${l+g}" y="${top+g}" width="${w-2*g}" height="${h-2*g}" viewBox="0 0 146 88" preserveAspectRatio="none">${o.scr||R(0,0,146,88,3,'#123')}</svg>`
+    +T(x,y+80*k,o.name,{s:18,w:700})+(o.ip?T(x,y+80*k+18,o.ip,{w:500}):'');
+}
+function sw(x,y,k,o){
+  const w=(o.w||190)*k,h=40*k,l=x-w/2,c=8;let s=R(l+6*k,y-h/2+6*k,w,h,5,'#083f48')+R(l,y-h/2,w,h,5,BODY,`stroke="${INK}" stroke-width="2"`);
+  const pw=(w-24*k)/c;for(let i=0;i<c;i++)s+=R(l+12*k+i*pw,y-7*k,pw-4*k,14*k,2,(o.p||{})[i]||'#54757a');
+  return s+(o.name?T(x+(o.nx||0),y+(o.ny??h/2+20),o.name,{s:o.ns||16,a:o.na,w:700}):'');
+}
+function router(x,y,k){return `<ellipse cx="${x+5*k}" cy="${y+12*k}" rx="${58*k}" ry="${26*k}" fill="#083f48"/><path d="M${x-58*k} ${y-8*k}v${16*k}a${58*k} ${26*k} 0 0 0 ${116*k} 0v${-16*k}z" fill="${SIDE}" stroke="${INK}" stroke-width="2"/><ellipse cx="${x}" cy="${y-8*k}" rx="${58*k}" ry="${26*k}" fill="${BODY}" stroke="${INK}" stroke-width="2"/><path d="M${x-36*k} ${y-8*k}h${24*k}m${-7*k} ${-5*k}l${7*k} ${5*k}l${-7*k} ${5*k}M${x+36*k} ${y-8*k}h${-24*k}m${7*k} ${-5*k}l${-7*k} ${5*k}l${7*k} ${5*k}M${x} ${y-13*k}v${-14*k}m${-5*k} ${5*k}l${5*k} ${-5*k}l${5*k} ${5*k}M${x} ${y-3*k}v${14*k}m${-5*k} ${-5*k}l${5*k} ${5*k}l${5*k} ${-5*k}" fill="none" stroke="#0e6470" stroke-width="${3*k}" stroke-linecap="round" stroke-linejoin="round"/>`}
+const line=(pts,p,c=CABLE,w=5)=>p<=0?'':`<polyline points="${pts.map(q=>q.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="${p} 2"/>`;
+function along(pts,p){let L=0;const seg=pts.slice(1).map((q,i)=>{const d=Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]);L+=d;return d});let d=L*p;
+  for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const u=seg[i]?d/seg[i]:0;return[mix(pts[i][0],pts[i+1][0],u),mix(pts[i][1],pts[i+1][1],u)]}d-=seg[i]}}
+function messages(route,W){let s='';for(const e of cur().ev){if(!e.to||t<e.a||t>e.a+e.d)continue;
+  const pts=route(e.f,e.to),p=ease((t-e.a)/e.d),c=KIND[e.k];s+=line(pts,p,c,9);
+  const [x,y]=along(pts,p),w=e.l.length*7.6+26,cx=Math.min(W-w/2-6,Math.max(w/2+6,x));
+  s+=R(cx-w/2,y-16,w,32,16,c,`stroke="${INK}" stroke-width="2"`)+T(cx,y+5,e.l,{c:INK,s:16})}return s}
+
+const desk=`<rect width="146" height="88" rx="3" fill="#1f7fd0"/><rect y="78" width="146" height="10" fill="#10344f"/><rect x="4" y="80" width="6" height="6" fill="#fff"/>`;
+const scrText=(a,b,bg='#123a66')=>`<rect width="146" height="88" rx="3" fill="${bg}"/>${T(73,b?40:49,a,{s:14})}${b?T(73,58,b,{s:13,w:500}):''}`;
+function pcScreen(){
+  if(tr===1)return n>4||(n===4&&t>13.6)?scrText('192.168.20.101',n===5?'ping, lookup, trace':'from DHCP','#0c1f24'):scrText('No address yet','','#0c1f24');
+  if(n===6)return t<6.2?scrText('Installing')+R(23,60,100,6,3,'#3a5c8c')+R(23,60,100*ease((t-1.4)/4.8),6,3,OK):desk;
+  if(n===7)return t<9.6?scrText('No address yet'):desk+T(73,44,'Connected',{s:15});
+  if(n===8)return t<8.6?desk+R(18,20,110,42,3,'#fff')+T(73,38,'Join domain',{c:INK,s:13})+T(73,54,typed('lab.local',t/1.5),{c:INK,s:14}):t<10.6?scrText('Restarting'):scrText('Sign in to:','LAB');
+  if(n===9||n===10)return scrText('Sign in to:','LAB');
+  if(n===11)return t<6.5?`<rect width="146" height="88" rx="3" fill="#123a66"/><circle cx="73" cy="30" r="15" fill="#d8e6ef"/><circle cx="73" cy="26" r="5.500" fill="#123a66"/><path d="M62 40a11 9 0 0 1 22 0z" fill="#123a66"/>`+T(73,61,'jdoe',{s:15})+T(73,77,t<.8?'':t<5.9?'Checking':'Welcome',{s:13,w:500}):desk+T(73,44,'jdoe',{s:15});
+  if(n===12)return desk+(t<9.2?T(73,44,'jdoe',{s:15}):R(10,16,126,52,3,'#fff',`stroke="${BAD}" stroke-width="3"`)+`<circle cx="26" cy="42" r="9" fill="#d92d20"/><path d="M22 38l8 8m0-8l-8 8" stroke="#fff" stroke-width="2.500"/>`+T(86,38,'Control Panel',{c:INK,s:13})+T(86,55,'blocked',{c:'#b3261e',s:14,w:700}));
+  return '';
+}
+function domain(W,H){
+  const k=Math.min(1.15,Math.max(.72,Math.min(W/600,H/400))),dc={x:W*.26,y:H*.24},pcP={x:W*.745,y:H*.24},s={x:W*.5,y:H*.64},ty=H*.745;
+  const a=[[dc.x-34*k,dc.y+58*k],[dc.x-34*k,dc.y+58*k]],port=(d,o)=>[[d.x+o,d.y],[d.x+o,s.y],[s.x,s.y]];
+  const dcR=port(dc,-92*k).map((q,i)=>i===0?[dc.x-82*k,dc.y]:[q[0],q[1]]),pcR=port(pcP,92*k).map((q,i)=>i===0?[pcP.x+79*k,pcP.y]:[q[0],q[1]]);
+  const dcL=[[dc.x-82*k,dc.y],[Math.max(10,dc.x-92*k),dc.y],[Math.max(10,dc.x-92*k),s.y],[s.x,s.y]],pcL=[[pcP.x+79*k,pcP.y],[Math.min(W-10,pcP.x+92*k),pcP.y],[Math.min(W-10,pcP.x+92*k),s.y],[s.x,s.y]];
+  const route=(f,to)=>f==='PC01'?[...pcL,...dcL.slice(0,-1).reverse()]:[...dcL,...pcL.slice(0,-1).reverse()];
+  let o='';
+  // domain boundary grows to take in PC01
+  const b=P(3,4.6,6),grow=P(8,6.9,8.6),bx=Math.max(16,dc.x-100*k),bw=mix(200*k,W-2*bx,grow),bh=Math.min(H*.5,dc.y+112*k);
+  if(b>0)o+=`<g opacity="${b}">`+R(bx,8,Math.min(bw,W-bx-16),bh,12,'#ffffff1f','stroke="#9be8bf" stroke-width="2.5" stroke-dasharray="7 6"')+'</g>';
+  o+=line(dcL,P(0,.4,1.8))+(P(6,.4,1.4)>0?line(pcL,P(6,.4,1.6)):'');
+  o+=fade(P(0,0,.6),sw(s.x,s.y,k,{name:'AD-Lab private switch',ny:-27*k,p:{0:OK,7:n>=6?OK:'#54757a'}}));
+  const dcOn=!(n===0&&t<1.5)&&!(n===3&&t>3.2&&t<5)&&!(n===6&&t>.6&&t<6.4);
+  o+=fade(P(0,.8,1.6),server(dc.x,dc.y,k,{name:'DC01',on:dcOn,ip:n===0?'':n===1?typed('192.168.10.10',(t-1.2)/1.8):'192.168.10.10',inst:n===0?ease((t-3)/4.6):0,
+    mods:[{l:'Directory',c:KIND.Domain,p:P(2,1,2)},{l:'DNS',c:KIND.DNS,p:P(2,2.6,3.6)},{l:'DHCP',c:KIND.DHCP,p:P(2,4.2,5.2)}]}),30);
+  if(n<6&&(n>0||started)||n===6&&t<.8)o+=R(pcP.x-79*k,pcP.y-58*k,158*k,100*k,7,'none','stroke="#cfe6e5" stroke-width="2" stroke-dasharray="6 6" opacity=".6"')+T(pcP.x,pcP.y-12*k,'PC01',{s:18,c:'#cfe6e5'})+T(pcP.x,pcP.y+10*k,'added in step 7',{w:500,c:'#cfe6e5'});
+  if(n>=6)o+=fade(P(6,.8,1.6),pc(pcP.x,pcP.y,k,{name:'PC01',ip:n>7||(n===7&&t>9.6)?'192.168.10.100':'',scr:pcScreen()}),30);
+  if(b>0)o+=`<g opacity="${b}">`+R(bx+12,0,90,26,5,KIND.Domain)+T(bx+57,19,'lab.local',{c:INK,s:17,w:700})+'</g>';
+  o+=tray(W,H,ty)+messages(route,W);
+  if(n===6&&t>.6&&t<6.4)o+=T(dc.x,dc.y+6,'Off',{c:INK,s:20,w:700});
+  if(n===3&&t>3.2&&t<5)o+=T(dc.x,dc.y+6,'Restarting',{c:INK,s:17,w:700});
+  return o;
+}
+function tray(W,H,y){ // the strip at the front of the bench: what this step is working on
+  const x=16,w=W-32,h=H-y-12,m=y+h/2;let o=R(x,y,w,h,8,'#083f48');
+  const cells=(list,at)=>{const c=list.length,g=8,cw=(w-g*(c+1))/c;return list.map(([a,b,col],i)=>fade(P(n,at[i],at[i]+.6),R(x+g+i*(cw+g),y+8,cw,h-16,6,col||'#0e6470')+T(x+g+i*(cw+g)+cw/2,m-4,a,{s:cw<115?13:15,c:col?INK:'#cfe6e5',w:col?700:500})+T(x+g+i*(cw+g)+cw/2,m+16,b,{s:cw<115?13:16,c:col?INK:'#fff'}),12)).join('')};
+  if(n===0){const p=ease((t-.8)/1.6);return o+`<circle cx="${x+42}" cy="${m}" r="22" fill="#dfeaf2"/><circle cx="${x+42}" cy="${m}" r="7" fill="#083f48"/>`+T(x+78,m-3,'Windows Server 2022',{a:'start',s:17})+T(x+78,m+17,p<1?'Loading the ISO':t<7.6?'Installing on DC01':'Installed on DC01',{a:'start',w:500})}
+  if(n===1)return o+cells([['IP address','192.168.10.10'],['Subnet mask','255.255.255.0'],['Gateway','192.168.10.1'],['DNS server','192.168.10.10']].map(q=>W<520?[q[0],q[1].replace('192.168','')]:q),[1,2.2,3.4,4.6]);
+  if(n===2)return o+cells([['Directory','accounts',KIND.Domain],['DNS','names',KIND.DNS],['DHCP','addresses',KIND.DHCP]],[.4,2,3.6]);
+  if(n===3)return o+T(W/2,m-4,'New forest',{s:15,w:500,c:'#cfe6e5'})+T(W/2,m+19,typed('lab.local',(t-.5)/1.6),{s:22,w:700});
+  if(n===4)return o+cells(W<520?[['Zone','lab.local',KIND.DNS],['Zone','_msdcs',KIND.DNS],['dc01','.10.10']]:[['Zone','lab.local',KIND.DNS],['Zone','_msdcs.lab.local',KIND.DNS],['Record dc01','192.168.10.10']],[.8,2.3,3.8]);
+  if(n===5||n===7){const taken=n===7&&t>7.8,cols=34,g=3,cw=(w-24-g*(cols-1))/cols,ch=Math.min(13,(h-36)/3-g),f=n===5?ease((t-1.6)/3.2):1;
+    for(let i=0;i<101;i++)if(i/101<f)o+=R(x+12+(i%cols)*(cw+g),y+30+Math.floor(i/cols)*(ch+g),cw,ch,2,i===0&&taken?OK:n===5&&t<5?'#5f8d92':KIND.DHCP);
+    return o+T(x+12,y+20,n===7?(taken?'.100 belongs to PC01, 100 addresses left':'Addresses free: 101'):'192.168.10.100 to 192.168.10.200',{a:'start',s:15})}
+  if(n===6){const on=t>6.4,dcG=t<.6||on?1.5:0,g=w-24,u=g/8,segs=[['Windows',3.7,'#7fa9ad'],['DC01',dcG,KIND.Domain],['PC01',on?1.5:2,KIND.DHCP]];let cx=x+12;
+    o+=T(x+12,y+20,'Memory in the 8 GB laptop (approximate)',{a:'start',s:15})+R(cx,y+30,g,h-42,4,'#0e6470');
+    for(const[l,v,c]of segs){if(v)o+=R(cx,y+30,u*v-2,h-42,4,c)+T(cx+u*v/2,y+30+(h-42)/2+5,l,{c:INK,s:W<520?13:15});cx+=u*v}return o}
+  if(n===8)return o+cells([['DNS','finds DC01'],['Join','approved'],['Trust','healthy']].map((q,i)=>[...q,t>[4.3,8.6,10.8][i]?KIND.Domain:'']),[.2,.4,.6]);
+  // the directory: three OUs, then the policy clipped to LAB-Users
+  const ous=[['LAB-Users','jdoe',4.2],['LAB-Computers','PC01',7.2],['LAB-Admins','asmith',5.6]],g=8,cw=(w-g*4)/3,pol=P(10,2.4,3.8),lit=n===12&&t>2.6;
+  ous.forEach(([a,c,at],i)=>{const l=x+g+i*(cw+g);o+=fade(P(9,.8+i*.7,1.4+i*.7),R(l,y+8,cw,h-16,6,i===0&&lit?KIND.Policy:'#0e6470')+T(l+cw/2,m-4,a,{s:cw<115?13:16,w:700,c:i===0&&lit?INK:'#fff'})+fade(P(9,at,at+.6),T(l+cw/2,m+16,c,{s:16,w:500,c:i===0&&lit?INK:'#fff'}),-14),12)});
+  if(n>=10){const pw=Math.min(cw,170),px=mix(W/2,x+g+cw/2,pol),py=mix(y-34,y-6,pol);o+=fade(P(10,.6,1.4),R(px-pw/2,py-14,pw,28,5,KIND.Policy,`stroke="${INK}" stroke-width="2"`)+T(px,py+5,n===10&&t<6.5?(cw<125?'New policy':'Policy: no settings yet'):(cw<125?'Policy':'Block Control Panel'),{c:INK,s:cw<125?13:15}))}
+  return o;
+}
+function network(W,H){
+  const k=Math.min(1.05,Math.max(.56,Math.min(W/680,H/430))),r={x:W*.5,y:H*.13},s={x:W*.5,y:H*.43},dc={x:W*.18,y:H*.74},p1={x:W*.54,y:H*.75},p2={x:W*.84,y:H*.75};
+  const dcL=[[dc.x,dc.y],[s.x-70*k,s.y]],p1L=[[p1.x,p1.y],[s.x+20*k,s.y]],p2L=[[p2.x,p2.y],[s.x+70*k,s.y]],rL=[[r.x,r.y],[s.x,s.y]];
+  const leg={DC01:dcL,PC01:p1L};
+  const route=(f,to)=>f==='R1'?[...rL,...leg[to].slice().reverse()]:to==='R1'?[...leg[f],...rL.slice().reverse()]:[...leg[f],...rL.slice().reverse(),...rL.slice(1),...leg[to].slice().reverse()];
+  const v1=P(1,.8,2),v2=P(1,2.2,3.4),zy=H*.555,zh=H-zy-10;let o='';
+  o+=fade(v1,R(10,zy,W*.335-10,zh,10,'#2f6db3')+T(22,zy+22,W<520?'VLAN 10':'VLAN 10 Servers',{s:16,a:'start'}))+fade(v2,R(W*.36,zy,W*.64-10,zh,10,'#8a5a14')+T(W-22,zy+22,W<520?'VLAN 20':'VLAN 20 Clients',{s:16,a:'end'}));
+  const tk=P(1,4.6,6);
+  o+=line(rL,P(0,3,4.2),CABLE,mix(5,11,tk))+line(dcL,P(0,3.4,4.6))+line(p1L,P(0,3.8,5))+line(p2L,P(0,4.2,5.4));
+  const up=n>2||(n===2&&t>1),tri=(pts,p,c)=>{const[x,y]=along(pts,p);return `<path d="M${x-8} ${y+7}h16l-8 -14z" fill="${c}" stroke="${INK}" stroke-width="1.500"/>`};
+  const lk=P(0,5,5.8);if(lk>0)o+=`<g opacity="${lk}">`+tri(rL,.36,up?OK:BAD)+tri(rL,.74,up?OK:BAD)+tri(dcL,.78,OK)+tri(p1L,.72,OK)+tri(p2L,.78,OK)+'</g>';
+  o+=fade(P(0,.8,1.4),router(r.x,r.y,k)+T(r.x,r.y+42*k+8,'R1',{s:18,w:700,a:'end'}).replace(`x="${r.x}"`,`x="${r.x-14}"`),-20);
+  o+=fade(P(0,1.1,1.7),sw(s.x,s.y,k,{name:'SW1',ns:18,nx:112*k,ny:6,na:'start',p:{0:v1>.5?'#2f6db3':'',5:v2>.5?'#c98a2b':'',6:v2>.5?'#c98a2b':''}}),-20);
+  if(tk>0)o+=fade(tk,T(s.x-14,(r.y+s.y)/2+14,'Trunk',{a:'end',w:500}));
+  const gw=(p,x,l,c,a)=>fade(p,R(x-64,r.y-21,128,40,6,c,'stroke="#fff" stroke-width="1.5"')+T(x,r.y-3,a,{s:13,w:500})+T(x,r.y+13,l,{s:15})),gx=Math.max(128*k,W<520?112:0);
+  o+=gw(P(2,2.2,3),Math.max(70,r.x-gx-20),'192.168.10.1','#2f6db3','Gateway 10')+gw(P(2,3.6,4.4),Math.min(W-70,r.x+gx+20),'192.168.20.1','#8a5a14','Gateway 20');
+  o+=fade(P(2,5.4,6.2),T(Math.min(W-70,r.x+gx+20),r.y+38,'DHCP helper on',{s:14,w:500}));
+  const kk=k*.92;
+  o+=fade(P(0,1.4,2),server(dc.x,dc.y,kk,{name:'DC01',on:true,ip:n>=3?'192.168.10.10':'',mods:[null,{l:'DNS',c:KIND.DNS,p:P(3,4.2,5.2)},{l:'DHCP',c:KIND.DHCP,p:P(3,.8,1.8)}]}),30);
+  o+=fade(P(0,1.7,2.3),pc(p1.x,p1.y,kk,{name:'PC01',scr:pcScreen()}),30)+fade(P(0,2,2.6),pc(p2.x,p2.y,kk,{name:'PC02',scr:scrText('PC02','','#0c1f24')}),30);
+  return o+messages(route,W);
+}
+function draw(){const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(W&&H)s.innerHTML=tr?network(W,H):domain(W,H)}
+
+// ---- right side ----
+function place(){const c=curShot(),f=$('shot'),fw=f.clientWidth,fh=f.clientHeight,[iw,ih]=c.z,fit=Math.min(fw/iw,fh/ih),z=c.hi&&!whole&&(t>c.at+1.6),l=$('lay');
+  let s=fit,x=(fw-iw*fit)/2,y=(fh-ih*fit)/2;
+  if(z){const[hx,hy,hw,hh]=c.hi;s=Math.max(fit,Math.min(fw/(hw+50),fh/(hh+50),1.7));const lim=(v,len,box)=>len<=box?(box-len)/2:Math.min(0,Math.max(box-len,v));x=lim(fw/2-(hx+hw/2)*s,iw*s,fw);y=lim(fh/2-(hy+hh/2)*s,ih*s,fh);
+    Object.assign($('hi').style,{left:hx-3+'px',top:hy-3+'px',width:hw+6+'px',height:hh+6+'px',borderWidth:3/s+'px'})}
+  l.style.width=iw+'px';l.style.height=ih+'px';l.style.transform=`translate(${x}px,${y}px) scale(${s})`;f.classList.toggle('zoom',!!z);
+  $('zoom').hidden=!c.hi;$('zoom').textContent=whole?'Zoom in':'Whole screen'}
+const curShot=()=>cur().s.filter(c=>t>=c.at).pop()||cur().s[0];
+function side(){const c=curShot(),key=tr+'|'+n+'|'+c.at;if(key!==shotKey){shotKey=key;const im=$('img');im.src='images/'+c.i+'.png';im.alt=c.c;$('cap').textContent=c.c}place()}
+function log(){const ev=cur().ev.filter(e=>t>=e.a),key=tr+'|'+n+'|'+ev.length;if(key===logKey)return;logKey=key;
+  $('log').innerHTML=ev.map((e,i)=>`<tr class="${i===ev.length-1?'now':''}"><td>${e.f}</td><td>${e.to||'-'}</td><td><span class="tag" style="background:${KIND[e.k]==='#ffffff'?'#d3e2e1':KIND[e.k]}">${e.k}</span></td><td>${esc(e.w)}</td></tr>`).join('')||'<tr><td colspan="4">Starting</td></tr>';
+  const b=document.querySelector('.log');b.scrollTop=b.scrollHeight}
+function text(){const c=cur();$('guide').href=GUIDE+c.g;
+  $('txt').innerHTML=`<h2>${n+1}. ${esc(c.n)}</h2><p>${esc(c.p)}</p><dl>${c.f.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div><h3>Do it yourself</h3><ol>${c.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>${c.t?`<p class="note">${esc(c.t)}</p>`:''}${c.ev.some(e=>e.to)?'<p class="note">The messages are simplified to show the standard exchange. They are not a network capture.</p>':''}`;
+  document.querySelector('.side').scrollTop=0}
+function list(){$('steps').innerHTML=steps().map((s,i)=>`<li><button type="button" data-i="${i}" class="${i<n?'done':''}" ${i===n?'aria-current="step"':''}><i>${i<n?'✓':i+1}</i>${esc(s.n)}</button></li>`).join('');
+  [0,1].forEach(i=>$('t'+i).setAttribute('aria-pressed',i===tr))}
+
+// ---- playback ----
+const len=()=>cur().d+HOLD,atEnd=()=>n===steps().length-1&&t>=len();
+function paint(){draw();side();log();$('bar').value=Math.round(t/len()*1000);$('play').textContent=playing?'Pause':atEnd()?'Replay':'Play';$('start').hidden=started}
+function go(i,time,keep){n=Math.max(0,Math.min(steps().length-1,i));t=time;whole=false;shotKey=logKey='';list();text();if(!keep)try{history.replaceState(null,'','#'+TRACKS[tr].id+'-'+(n+1))}catch(e){}paint()}
+function play(on){playing=on;if(on){started=true;last=performance.now();requestAnimationFrame(tick)}paint()}
+let frame=0;
+function tick(now){if(!playing)return;const dt=Math.min(.1,(now-last)/1000)*speed;last=now;t+=dt;if(calm&&t<cur().d)t=cur().d;
+  if(t>=len()){if(n<steps().length-1)go(n+1,0);else{t=len();playing=false;paint();return}}
+  if(++frame%2===0)paint();requestAnimationFrame(tick)}
+const jump=i=>go(i,playing?0:cur().d&&steps()[Math.max(0,Math.min(steps().length-1,i))].d);
+const toggle=()=>{if(playing)return play(false);if(!started||atEnd())go(started?0:n,0);play(true)};
+const track=i=>{if(i===tr)return;tr=i;go(0,playing?0:steps()[0].d)};
+$('start').onclick=toggle;$('play').onclick=toggle;
+$('prev').onclick=()=>jump(n-1);$('next').onclick=()=>{started=true;jump(n+1)};
+$('t0').onclick=()=>track(0);$('t1').onclick=()=>track(1);
+$('speed').onchange=e=>speed=+e.target.value;
+$('bar').oninput=e=>{playing=false;started=true;t=e.target.value/1000*len();paint()};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){started=true;jump(+b.dataset.i)}};
+$('zoom').onclick=()=>{whole=!whole;if(!whole)t=Math.max(t,curShot().at+1.7);place()};
+$('full').onclick=()=>{play(false);$('big').src=$('img').src;$('big').alt=$('img').alt;$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+addEventListener('keydown',e=>{if($('dlg').open||/SELECT|INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight'){started=true;jump(n+1)}else if(e.key==='ArrowLeft')jump(n-1);else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
+const size=new ResizeObserver(()=>{draw();place()});size.observe($('svg'));size.observe($('shot'));
+const h=location.hash.match(/^#(domain|network)-(\d+)$/);if(h){tr=h[1]==='network'?1:0;n=Math.min(steps().length,Math.max(1,+h[2]))-1;started=true}
+go(n,cur().d,true);
+}
+</script>
+</body>
+</html>
