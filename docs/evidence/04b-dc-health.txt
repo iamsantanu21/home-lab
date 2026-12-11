@@ -1,0 +1,40 @@
+Name       State   StartMode
+----       -----   ---------
+ADWS       Running Auto
+DFSR       Running Auto
+DHCPServer Running Auto
+DNS        Running Auto
+Kdc        Running Auto
+Netlogon   Running Auto
+NTDS       Running Auto
+W32Time    Running Auto
+
+SRV record: dc01.lab.local
+Authorized DHCP servers: dc01.lab.local
+DC01 passed test Connectivity
+DC01 passed test Advertising
+DC01 passed test FrsEvent
+DC01 failed test DFSREvent
+DC01 passed test SysVolCheck
+DC01 passed test KccEvent
+DC01 passed test KnowsOfRoleHolders
+DC01 passed test MachineAccount
+DC01 passed test NCSecDesc
+DC01 passed test NetLogons
+DC01 passed test ObjectsReplicated
+DC01 passed test Replications
+DC01 passed test RidManager
+DC01 passed test Services
+DC01 passed test VerifyReferences
+ForestDnsZones passed test CheckSDRefDom
+ForestDnsZones passed test
+DomainDnsZones passed test CheckSDRefDom
+DomainDnsZones passed test
+Schema passed test CheckSDRefDom
+Schema passed test CrossRefValidation
+Configuration passed test CheckSDRefDom
+Configuration passed test CrossRefValidation
+lab passed test CheckSDRefDom
+lab passed test CrossRefValidation
+lab.local passed test LocatorCheck
+lab.local passed test Intersite

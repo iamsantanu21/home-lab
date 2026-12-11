@@ -1,0 +1,31 @@
+[Run 1: promotion. The script stopped before the restart, see docs/troubleshooting.md, problem 3]
+Connected to: DC01
+
+Success        : True
+RestartNeeded  : No
+ExitCode       : NoChangeNeeded
+
+Status         : Success
+Message        : You must restart this computer to complete the operation.
+
+[Run 2: after the clean restart]
+Connected to DC01 as LAB\Administrator
+
+Success        : True
+RestartNeeded  : No
+ExitCode       : NoChangeNeeded
+
+DC01 is already a domain controller, skipping promotion.
+
+DNSRoot     : lab.local
+NetBIOSName : LAB
+DomainMode  : Windows2016Domain
+PDCEmulator : DC01.lab.local
+
+ZoneName         ZoneType IsDsIntegrated
+--------         -------- --------------
+_msdcs.lab.local Primary            True
+0.in-addr.arpa   Primary           False
+127.in-addr.arpa Primary           False
+255.in-addr.arpa Primary           False
+lab.local        Primary            True

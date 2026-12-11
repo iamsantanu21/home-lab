@@ -1,0 +1,23 @@
+Name               DistinguishedName
+----               -----------------
+Domain Controllers OU=Domain Controllers,DC=lab,DC=local
+LAB-Users          OU=LAB-Users,DC=lab,DC=local
+LAB-Computers      OU=LAB-Computers,DC=lab,DC=local
+LAB-Admins         OU=LAB-Admins,DC=lab,DC=local
+
+SamAccountName Enabled DistinguishedName
+-------------- ------- -----------------
+jdoe              True CN=John Doe,OU=LAB-Users,DC=lab,DC=local
+asmith            True CN=Anna Smith,OU=LAB-Admins,DC=lab,DC=local
+
+GG-Staff : jdoe
+GG-IT-Admins : asmith
+
+Name DistinguishedName
+---- -----------------
+DC01 CN=DC01,OU=Domain Controllers,DC=lab,DC=local
+PC01 CN=PC01,OU=LAB-Computers,DC=lab,DC=local
+
+DisplayName               Enabled Target
+-----------               ------- ------
+LAB - Block Control Panel    True ou=lab-users,dc=lab,dc=local

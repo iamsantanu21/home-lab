@@ -1,0 +1,51 @@
+lab\jdoe
+
+Microsoft (R) Windows (R) Operating System Group Policy Result tool v2.0
+c Microsoft Corporation. All rights reserved.
+
+Created on ?11-?12-?2026 at 14:32:43
+
+RSOP data for LAB\jdoe on PC01 : Logging Mode
+----------------------------------------------
+
+OS Configuration:            Member Workstation
+OS Version:                  10.0.19045
+Site Name:                   N/A
+Roaming Profile:             N/A
+Local Profile:               C:\Users\jdoe
+Connected over a slow link?: No
+
+USER SETTINGS
+--------------
+    CN=John Doe,OU=LAB-Users,DC=lab,DC=local
+    Last time Group Policy was applied: 11-12-2026 at 14:23:13
+    Group Policy was applied from:      DC01.lab.local
+    Group Policy slow link threshold:   500 kbps
+    Domain Name:                        LAB
+    Domain Type:                        Windows 2008 or later
+
+    Applied Group Policy Objects
+    -----------------------------
+        LAB - Block Control Panel
+
+    The following GPOs were not applied because they were filtered out
+    -------------------------------------------------------------------
+        Local Group Policy
+            Filtering:  Not Applied (Empty)
+
+    The user is a part of the following security groups
+    ---------------------------------------------------
+        Domain Users
+        Everyone
+        BUILTIN\Users
+        NT AUTHORITY\INTERACTIVE
+        CONSOLE LOGON
+        NT AUTHORITY\Authenticated Users
+        This Organization
+        LOCAL
+        GG-Staff
+        Authentication authority asserted identity
+        Medium Mandatory Level
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer
+    NoControlPanel    REG_DWORD    0x1

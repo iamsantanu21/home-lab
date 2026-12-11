@@ -1,0 +1,52 @@
+Connected to: PC01
+
+Pinging 192.168.10.10 with 32 bytes of data:
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+
+Ping statistics for 192.168.10.10:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+Name      Type IPAddress
+----      ---- ---------
+lab.local    A 192.168.10.10
+
+Name                           NameTarget     Port
+----                           ----------     ----
+_ldap._tcp.dc._msdcs.lab.local dc01.lab.local  389
+
+Domain join accepted, rebooting.
+
+Windows IP Configuration
+
+   Host Name . . . . . . . . . . . . : PC01
+   Primary Dns Suffix  . . . . . . . : lab.local
+   Node Type . . . . . . . . . . . . : Hybrid
+   IP Routing Enabled. . . . . . . . : No
+   WINS Proxy Enabled. . . . . . . . : No
+   DNS Suffix Search List. . . . . . : lab.local
+
+Ethernet adapter Ethernet:
+
+   Connection-specific DNS Suffix  . : lab.local
+   Description . . . . . . . . . . . : Microsoft Hyper-V Network Adapter
+   Physical Address. . . . . . . . . : 00-15-5D-89-01-01
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Autoconfiguration Enabled . . . . : Yes
+   Link-local IPv6 Address . . . . . : fe80::d026:f088:3fa9:324a%6(Preferred)
+   IPv4 Address. . . . . . . . . . . : 192.168.10.100(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Lease Obtained. . . . . . . . . . : Friday, December 11, 2026 2:15:34 PM
+   Lease Expires . . . . . . . . . . : Saturday, December 19, 2026 2:15:33 PM
+   Default Gateway . . . . . . . . . : 192.168.10.1
+   DHCP Server . . . . . . . . . . . : 192.168.10.10
+   DHCPv6 IAID . . . . . . . . . . . : 100668765
+   DHCPv6 Client DUID. . . . . . . . : 00-01-00-01-32-AE-26-75-00-15-5D-89-01-01
+   DNS Servers . . . . . . . . . . . : 192.168.10.10
+   NetBIOS over Tcpip. . . . . . . . : Enabled
+Domain: lab.local
+Secure channel healthy: True

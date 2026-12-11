@@ -1,0 +1,8 @@
+# Never commit credentials, disk images or installers
+secrets/
+*credentials*.json
+*.iso
+*.vhd
+*.vhdx
+*.avhdx
+autounattend.xml

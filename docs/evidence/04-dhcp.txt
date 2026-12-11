@@ -1,0 +1,13 @@
+WARNING: Waiting for service 'DHCP Server (DHCPServer)' to start...
+WARNING: Waiting for service 'DHCP Server (DHCPServer)' to start...
+
+ScopeId      Name        StartRange     EndRange       State
+-------      ----        ----------     --------       -----
+192.168.10.0 LAB Clients 192.168.10.100 192.168.10.200 Active
+
+OptionId Name            Value
+-------- ----            -----
+      15 DNS Domain Name {lab.local}
+       3 Router          {192.168.10.1}
+      51 Lease           {691200}
+       6 DNS Servers     {192.168.10.10}
