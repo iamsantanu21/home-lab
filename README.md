@@ -4,9 +4,7 @@ A small Windows domain built on one 8 GB laptop, plus a Cisco Packet Tracer mode
 
 It covers the everyday tasks of an entry-level IT role: installing Windows Server, running Active Directory, DNS and DHCP, joining a PC to the domain, managing users and groups, and applying Group Policy.
 
-**Result:** the staff user `jdoe` signs in to `PC01` with a domain account, and Control Panel is blocked by a policy that comes from the server.
-
-![Control Panel blocked for jdoe on PC01](docs/images/ad-08-control-panel-blocked.png)
+**Result:** the staff user `jdoe` signs in to `PC01` with a domain account, and Control Panel is blocked by a policy that comes from the server. [See the proof](#6-group-policy).
 
 **Want to build it yourself?** Follow the [step-by-step guide with pictures](docs/step-by-step-guide.md).
 
@@ -77,6 +75,10 @@ The "DNS request timed out" and "UnKnown" lines appear because the lab has no re
 The policy turns on "Prohibit access to Control Panel and PC settings" for everyone in `LAB-Users`.
 
 ![Group Policy Management](docs/images/ad-06-group-policy.png)
+
+**The policy working:** when `jdoe` tries to open Control Panel on `PC01`, Windows refuses. This message is the expected result, not a fault.
+
+![Control Panel blocked for jdoe on PC01](docs/images/ad-08-control-panel-blocked.png)
 
 ## Part 2: Packet Tracer network
 
